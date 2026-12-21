@@ -26,7 +26,9 @@ self.addEventListener('message', function(event) {
 });
 
 self.addEventListener('fetch', function(event) {
-  if (!/bundle\.js$/.test(event.request.url)) return;
+  // Every chunk of webpack but the runtime ends in .chunk.js
+  // (config/production.js), and its name has a content hash.
+  if (!/\.chunk\.js$/.test(event.request.url)) return;
   event.respondWith(
     caches.match(event.request, { ignoreSearch: true })
       .then(function(res) {
