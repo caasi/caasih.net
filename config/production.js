@@ -6,6 +6,9 @@ module.exports = {
   mode: 'production',
   output: {
     filename: '[chunkhash].[name].js',
+    // A chunk that import() makes (the WebMCP polyfill). The suffix lets
+    // `yarn clean` remove the chunks of an earlier build.
+    chunkFilename: '[chunkhash].[name].chunk.js',
   },
   optimization: {
     minimize: true,

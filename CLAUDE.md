@@ -33,14 +33,21 @@ This repository intentionally keeps older technology to preserve existing static
 ## Agent-Readiness Scope
 This site is a static build hosted on GitHub Pages behind Cloudflare; it has no API, no auth, and no MCP server. The `isitagentready.com` scanner targets API/agent-serving sites, so a low score is expected and acceptable here.
 - In scope: `robots.txt` (with User-agent rules, AI-bot rules, `Content-Signal`, and `Sitemap:`), `sitemap.xml`, RSS/Atom feeds, and per-post markdown twins at `/posts/{slug}.md`.
-- Out of scope: `Link` response headers, `Accept: text/markdown` negotiation, `/.well-known/api-catalog`, OAuth discovery, OAuth protected-resource metadata, MCP server card, agent-skills index, and WebMCP. These require either edge logic (Worker/Transform Rule) or real backing services; do not fabricate them to chase scanner points.
+- Out of scope: `Link` response headers, `Accept: text/markdown` negotiation, `/.well-known/api-catalog`, OAuth discovery, OAuth protected-resource metadata, MCP server card, and agent-skills index. These require either edge logic (Worker/Transform Rule) or real backing services; do not fabricate them to chase scanner points.
 - If a future change introduces a real API, MCP server, or edge layer, revisit this list then — not before.
+- WebMCP is in scope for an interactive page. Its tools run in the page, so it needs no edge logic and no backing service. With these tools, the reader's own agent can change the page while the reader watches. `/playground/map` is the first page with tools (`src/pages/Playground/Map/MinimumMap/`):
+  - `tools.ts` parses the arguments of each tool call. The JSON Schema of a tool only describes the input to the agent. It does not check the input.
+  - Known limit: the parser accepts any finite number and any count of rectangles. A very large value or count only slows down the page of the reader, because the agent is the reader's own.
+  - `webmcp.ts` loads `@w3c/webmcp-polyfill` only when the browser has no native `document.modelContext`.
+  - `config/base.js` lets swc compile the polyfill, because the parser of webpack 4 cannot read its syntax.
+  - `src/types/webmcp.d.ts` adds the WebMCP types. Do not add `webmcp-types` to `types` in `tsconfig.json`: that entry stops the automatic load of `@types/jest`, and every Jest global becomes a type error.
+  - WebMCP is a Community Group draft, and its API still changes. Read the release notes of the polyfill before you update it.
 
 ## Polyglot Contributions
 Treat the site as a multi-language playground: JavaScript, TypeScript, PureScript, ReScript, or any toolchain that compiles to HTML/CSS/JS is welcome. When adding a language, document the build steps and shared targets so other contributors can reproduce the pipeline.
 
 ## Testing Guidelines
-Jest powers unit tests; see `src/Root/Root.test.jsx` for structure. Add new suites as `*.test.jsx` beside the code they exercise. Use `yarn test` for single runs, `yarn test -- --watch` while iterating, and `yarn test -- --coverage` before major submissions. For legacy/static edits, also run `yarn build` and spot-check affected pages in `dist/`.
+Jest powers unit tests; see `src/Root/Root.test.jsx` for structure. Add new suites as `*.test.jsx` or `*.test.ts` beside the code they exercise. Use `yarn test` for single runs, `yarn test -- --watch` while iterating, and `yarn test -- --coverage` before major submissions. For legacy/static edits, also run `yarn build` and spot-check affected pages in `dist/`.
 
 ## Commit & Pull Request Guidelines
 Follow Conventional Commits (`feat:`, `fix:`, `chore:`) with imperative, scoped messages under 72 characters. Pull requests should summarise changes, list verification steps (commands, screenshots for visuals), and link issues or posts. Call out legacy pages/routes touched and whether behavior is intentionally unchanged. Ensure `yarn build` and `yarn test` pass locally before requesting review.
