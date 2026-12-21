@@ -43,7 +43,7 @@ corepack yarn build
 To open the dev server from another machine, set `HOST=0.0.0.0` before `corepack yarn dev`. The default host is `localhost`, and the default port is `3000`.
 
 ## Agent-Readiness
-Static site, GitHub Pages + Cloudflare. Ships `robots.txt` (User-agent rules, AI-bot rules, `Content-Signal`, sitemap), `sitemap.xml`, RSS/Atom feeds, and per-post markdown twins at `/posts/{slug}.md`. Checks that require response-header control (RFC 8288 `Link`, `Accept: text/markdown` negotiation) or backing services (API catalog, OAuth, MCP, agent-skills, WebMCP) are out of scope — a low score from `isitagentready.com` is expected. See `CLAUDE.md` → *Agent-Readiness Scope*.
+Static site, GitHub Pages + Cloudflare. Ships `robots.txt` (User-agent rules, AI-bot rules, `Content-Signal`, sitemap), `sitemap.xml`, RSS/Atom feeds, and per-post markdown twins at `/posts/{slug}.md`. Checks that require response-header control (RFC 8288 `Link`, `Accept: text/markdown` negotiation) or backing services (API catalog, OAuth, MCP, agent-skills) are out of scope — a low score from `isitagentready.com` is expected. WebMCP is in scope for an interactive page: `/playground/map` gives its rectangles to the agent of the reader as tools. See `CLAUDE.md` → *Agent-Readiness Scope*.
 
 ## Content Backlog
 - [ ] port Ludum Dare games
