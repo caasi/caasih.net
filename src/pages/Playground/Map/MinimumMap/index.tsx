@@ -7,6 +7,8 @@ import type { Actions } from './context'
 import MapObject from './MapObject'
 import BoundingBox from './BoundingBox'
 import MapActions from './MapActions'
+import { registerMapTools } from './webmcp'
+import type { StepResult } from './tools'
 import styles from './index.css'
 
 type Props = {
@@ -30,6 +32,39 @@ class MinimumMap extends Component<Props, S.State> {
     dragStart: (pt) => this.setState(S.dragStart(pt)),
     dragEnd: () => this.setState(S.dragEnd()),
     dragMove: (pt) => this.setState(S.dragMove(pt)),
+  }
+
+  private readonly tools = new AbortController()
+
+  componentDidMount() {
+    registerMapTools(
+      {
+        getState: () => this.state,
+        apply: (step) =>
+          new Promise((resolve) => {
+            // The updater sets it; React runs the callback after the updater.
+            let result: StepResult = {
+              kind: 'error',
+              error: 'the map did not run the change',
+            }
+            this.setState(
+              (state) => {
+                const [next, r] = step(state)
+                result = r
+                return next
+              },
+              () => resolve(result)
+            )
+          }),
+      },
+      this.tools.signal
+    ).then((result) => {
+      if (result.kind === 'error') console.warn('[map]', result.error)
+    })
+  }
+
+  componentWillUnmount() {
+    this.tools.abort()
   }
 
   render() {

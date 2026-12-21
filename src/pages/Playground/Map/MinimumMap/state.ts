@@ -186,3 +186,22 @@ export const dragViewportMove =
       viewportDrag: { ...drag, prev },
     }))(state)
   }
+
+export const removeObject = (id: MapObjectID): Action =>
+  pipe((state) => {
+    const objects = new Map(state.objects)
+    objects.delete(id)
+    return {
+      ...state,
+      objects,
+      selection: state.selection.filter((s) => s !== id),
+    }
+  }, updateBoundingBox)
+
+// Changes the given fields of one rectangle. An id that is not on the map
+// leaves the state as it is.
+export const patchObject = (id: MapObjectID, box: Partial<Box>): Action =>
+  pipe((state) => {
+    const obj = state.objects.get(id)
+    return obj ? updateObject({ ...obj, ...box })(state) : state
+  }, updateBoundingBox)

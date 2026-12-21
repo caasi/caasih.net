@@ -70,7 +70,9 @@ module.exports = {
       },
       {
         test: /\.jsx?$/,
-        exclude: /node_modules/,
+        // @w3c/webmcp-polyfill uses syntax that the parser of webpack 4
+        // cannot read (private fields, `?.`), so swc lowers it too.
+        exclude: /node_modules\/(?!@w3c\/webmcp-polyfill\/)/,
         use: {
           loader: 'swc-loader',
           options: swcOptions,
