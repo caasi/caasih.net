@@ -1,6 +1,5 @@
 import React, { Component } from 'react'
 import cx from 'classnames'
-import type { Point } from './geometry'
 import * as S from './state'
 import { MapContext } from './context'
 import type { Actions } from './context'
@@ -15,9 +14,6 @@ type Props = {
   readonly id?: string
   readonly className?: string
 }
-
-const isSamePoint = (a: Point, b: Point) =>
-  Math.abs(a.x - b.x) < Number.EPSILON && Math.abs(a.y - b.y) < Number.EPSILON
 
 class MinimumMap extends Component<Props, S.State> {
   state: S.State = S.init(640, 480)()
@@ -122,7 +118,7 @@ class MinimumMap extends Component<Props, S.State> {
                   const drag = this.state.objectDrag
                   actions.dragEnd()
 
-                  if (drag.kind === 'dragging' && isSamePoint(drag.start, pt)) {
+                  if (S.isClick(drag, pt)) {
                     isSelected ? actions.unselect(o) : actions.select(o)
                   }
                 }}

@@ -111,31 +111,48 @@ export const moveObject =
   (obj: MapObject): Action =>
     updateObject({ ...obj, x: obj.x + pt.x, y: obj.y + pt.y })
 
+type Dragging = Extract<Drag, { readonly kind: 'dragging' }>
+
+// Drag points are client pixels. Only the distance between two of them is
+// converted to map units: the viewport can move between two drags, so a
+// point in map units from one drag means nothing in the next.
+const startDrag = (pt: Point): Drag => ({
+  kind: 'dragging',
+  start: pt,
+  prev: pt,
+})
+
+const dragDistance = (state: State, drag: Dragging, pt: Point): Point => {
+  // TODO: should do this in the map component
+  const { toGlobal } = makeTransformers(state.screen, state.viewport)
+  const { width: x, height: y } = toGlobal({
+    width: pt.x - drag.prev.x,
+    height: pt.y - drag.prev.y,
+  })
+  return { x, y }
+}
+
+// A press and a release at the same client point.
+export const isClick = (drag: Drag, pt: Point): boolean =>
+  drag.kind === 'dragging' &&
+  Math.abs(drag.start.x - pt.x) < Number.EPSILON &&
+  Math.abs(drag.start.y - pt.y) < Number.EPSILON
+
 export const dragStart =
   (pt: Point): Action =>
-  (state) => {
-    const { toGlobal } = makeTransformers(state.screen, state.viewport)
-    const { x, y } = toGlobal(pt)
-    const start = { x, y }
-    return { ...state, objectDrag: { kind: 'dragging', start, prev: start } }
-  }
+  (state) => ({ ...state, objectDrag: startDrag(pt) })
 
 export const dragEnd = (): Action => (state) => ({ ...state, objectDrag: idle })
 
 export const dragMove =
-  ({ x: width, y: height }: Point): Action =>
+  (pt: Point): Action =>
   (state) => {
     const drag = state.objectDrag
     if (drag.kind === 'idle') return state
-    // scale the input
-    // TODO: should do this in the map component
-    const { toGlobal } = makeTransformers(state.screen, state.viewport)
-    const { width: x, height: y } = toGlobal({ width, height })
-    const prev = { x, y }
-    const vector = { x: prev.x - drag.prev.x, y: prev.y - drag.prev.y }
+    const vector = dragDistance(state, drag, pt)
     return pipe(
       ...selectedObjects(state).map(moveObject(vector)),
-      (state) => ({ ...state, objectDrag: { ...drag, prev } }),
+      (state) => ({ ...state, objectDrag: { ...drag, prev: pt } }),
       updateBoundingBox
     )(state)
   }
@@ -160,12 +177,7 @@ export const scaleViewport =
 
 export const dragViewportStart =
   (pt: Point): Action =>
-  (state) => {
-    const { toGlobal } = makeTransformers(state.screen, state.viewport)
-    const { x, y } = toGlobal(pt)
-    const start = { x, y }
-    return { ...state, viewportDrag: { kind: 'dragging', start, prev: start } }
-  }
+  (state) => ({ ...state, viewportDrag: startDrag(pt) })
 
 export const dragViewportEnd = (): Action => (state) => ({
   ...state,
@@ -173,17 +185,14 @@ export const dragViewportEnd = (): Action => (state) => ({
 })
 
 export const dragViewportMove =
-  ({ x: width, y: height }: Point): Action =>
+  (pt: Point): Action =>
   (state) => {
     const drag = state.viewportDrag
     if (drag.kind === 'idle') return state
-    const { toGlobal } = makeTransformers(state.screen, state.viewport)
-    const { width: x, height: y } = toGlobal({ width, height })
-    const prev = { x, y }
-    const vector = { x: prev.x - drag.prev.x, y: prev.y - drag.prev.y }
+    const vector = dragDistance(state, drag, pt)
     return pipe(moveViewport(vector), (state) => ({
       ...state,
-      viewportDrag: { ...drag, prev },
+      viewportDrag: { ...drag, prev: pt },
     }))(state)
   }
 
