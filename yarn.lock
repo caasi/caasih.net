@@ -1472,6 +1472,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@w3c/webmcp-polyfill@npm:0.2.2":
+  version: 0.2.2
+  resolution: "@w3c/webmcp-polyfill@npm:0.2.2"
+  dependencies:
+    webmcp-types: "npm:^0.2.1"
+  checksum: 10c0/cc33395e3eb8d6a7f275187fab58a97ed842839454d53504c6dc5421408cbc31c01f8e1ca8ad7ab41e07e969224cd09100b1528532d7d460131498fd7c6a1333
+  languageName: node
+  linkType: hard
+
 "@webassemblyjs/ast@npm:1.9.0":
   version: 1.9.0
   resolution: "@webassemblyjs/ast@npm:1.9.0"
@@ -2984,6 +2993,7 @@ __metadata:
     "@types/jest": "npm:^24"
     "@types/pako": "npm:^2.0.4"
     "@types/react": "npm:^17"
+    "@w3c/webmcp-polyfill": "npm:0.2.2"
     autoprefixer: "npm:9"
     axios: "npm:^0.21.2"
     bs-let: "npm:^0.1.16"
@@ -3043,6 +3053,7 @@ __metadata:
     swc-loader: "npm:0.1.15"
     terser-webpack-plugin: "npm:^1.2.3"
     typescript: "npm:^5.9.3"
+    webmcp-types: "npm:0.2.1"
     webpack: "npm:^4.41.6"
     webpack-cli: "npm:^3.3.11"
     webpack-dev-server: "npm:^3.10.3"
@@ -15401,6 +15412,13 @@ __metadata:
   version: 4.0.2
   resolution: "webidl-conversions@npm:4.0.2"
   checksum: 10c0/def5c5ac3479286dffcb604547628b2e6b46c5c5b8a8cfaa8c71dc3bafc85859bde5fbe89467ff861f571ab38987cf6ab3d6e7c80b39b999e50e803c12f3164f
+  languageName: node
+  linkType: hard
+
+"webmcp-types@npm:0.2.1, webmcp-types@npm:^0.2.1":
+  version: 0.2.1
+  resolution: "webmcp-types@npm:0.2.1"
+  checksum: 10c0/63fde6abcd85d769b4ff937dd8bda13195435037ef67aa126bdffce5e753f0a43303428256ce0184c17ce97d234de570a5b46d76d54eeadcfb02f2857f4e21ee
   languageName: node
   linkType: hard
 
