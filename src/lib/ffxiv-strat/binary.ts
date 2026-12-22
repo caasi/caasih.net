@@ -22,6 +22,7 @@ import {
   SectionType,
 } from './types'
 import type { BoardData, BoardObject, ObjectFlags } from './types'
+import { decodeUtf8 } from './utf8'
 
 // ---------------------------------------------------------------------------
 // BinaryReader
@@ -82,7 +83,7 @@ class BinaryReader {
     this.offset += length
     let end = bytes.indexOf(0)
     if (end === -1) end = bytes.length
-    return new TextDecoder('utf-8').decode(bytes.subarray(0, end))
+    return decodeUtf8(bytes.subarray(0, end))
   }
 
   skip(bytes: number): void {
