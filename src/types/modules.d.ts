@@ -14,6 +14,11 @@ declare module 'react-helmet' {
   export const Helmet: ComponentType<{ children?: ReactNode }>
 }
 
+declare module 'react-dom/server' {
+  import type { ReactElement } from 'react'
+  export function renderToString(element: ReactElement): string
+}
+
 declare module 'components/Article' {
   import type { ComponentType, ReactNode } from 'react'
   const Article: ComponentType<{

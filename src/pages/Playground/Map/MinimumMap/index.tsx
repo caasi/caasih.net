@@ -30,9 +30,14 @@ class MinimumMap extends Component<Props, S.State> {
     dragMove: (pt) => this.setState(S.dragMove(pt)),
   }
 
-  private readonly tools = new AbortController()
+  // react-snapshot pre-renders with an old jsdom that has no
+  // AbortController, and it runs the constructor. So the controller is
+  // made in componentDidMount, which only a browser runs.
+  private stopTools = () => {}
 
   componentDidMount() {
+    const tools = new AbortController()
+    this.stopTools = () => tools.abort()
     registerMapTools(
       {
         getState: () => this.state,
@@ -53,14 +58,14 @@ class MinimumMap extends Component<Props, S.State> {
             )
           }),
       },
-      this.tools.signal
+      tools.signal
     ).then((result) => {
       if (result.kind === 'error') console.warn('[map]', result.error)
     })
   }
 
   componentWillUnmount() {
-    this.tools.abort()
+    this.stopTools()
   }
 
   render() {
