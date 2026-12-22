@@ -54,3 +54,7 @@ Follow Conventional Commits (`feat:`, `fix:`, `chore:`) with imperative, scoped 
 
 ## Deployment & Snapshot Notes
 Production builds rely on `react-snapshot`; run `yarn build` to refresh `dist/` and inspect output before publishing. `yarn deploy` pushes the snapshot to GitHub Pages. Adjust `reactSnapshot.snapshotDelay` only when new pages need extra render time.
+
+react-snapshot renders each page in jsdom 9, which has no `AbortController` and other newer browser APIs. The pre-render runs module-scope code, the constructor and `render` of a class component, and the body of a function component (with its `useState` initializers). It does not run `componentDidMount` or `useEffect`. Use a newer browser API only in `componentDidMount`, `useEffect` or later. When one page throws, react-snapshot ends its crawl, no later page is saved, and `yarn build` still exits 0. Before `yarn deploy`:
+- Make sure that the build output has no line that starts with `🔥`. react-snapshot writes this line when it ends the crawl early.
+- Compare the second path of each `Saving` line of this build with the HTML pages of the live `gh-pages` branch (`git fetch origin gh-pages && git ls-tree -r --name-only origin/gh-pages | grep '\.html$'`). A page without a `Saving` line was not saved. The one exception is `200.html`: react-snapshot moves `index.html` to `200.html` before the crawl. Do not compare the files in `dist/`: `yarn clean` does not remove the pre-rendered pages, so an old copy can still be there.
