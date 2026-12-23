@@ -91,7 +91,7 @@
     "@caasi/then": "^1.0.2",
     "@rescript/react": "^0.10.1",
     "@w3c/webmcp-polyfill": "0.2.2",
-    "axios": "^0.21.2",
+    "axios": "^0.36.0",
     "bs-webapi": "^0.19.1",
     "classnames": "^2.2.6",
     "jimp": "^0.6.1",
